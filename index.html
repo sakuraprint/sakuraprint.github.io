@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Sakura Online Print — Online Print Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0ea5e9 100%);
+      color: #0f172a;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #ffffff;
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
+      letter-spacing: 0.5px;
+    }
+    h1 { font-size: 22px; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
+    .tagline { font-size: 13px; color: #64748b; font-weight: 600; margin-bottom: 22px; }
+    .status-box {
+      border-radius: 16px;
+      padding: 18px 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 3.5px solid #dbeafe;
+      border-top-color: #2563eb;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status-title { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+    .status-sub { font-size: 12.5px; color: #475569; line-height: 1.5; }
+    .offline-dot {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      margin-bottom: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-wa { background: #16a34a; color: #ffffff; }
+    .btn-ghost { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .hidden { display: none !important; }
+    .foot { margin-top: 18px; font-size: 11px; color: #94a3b8; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">SO</div>
+    <h1 id="shop-name">Sakura Online Print</h1>
+    <p class="tagline">Fast PDF Printing &amp; Live Tracking</p>
+
+    <div id="state-loading" class="status-box">
+      <div class="spinner"></div>
+      <div class="status-title">Connecting to Print Portal...</div>
+      <div class="status-sub">Please wait a moment while we open our live upload server.</div>
+    </div>
+
+    <div id="state-online" class="status-box hidden">
+      <div class="status-title">Portal is Live!</div>
+      <div class="status-sub">Opening now... If it doesn&rsquo;t open automatically, tap the button below.</div>
+      <a id="open-portal-btn" class="btn btn-primary" href="#">Open Print Portal</a>
+    </div>
+
+    <div id="state-offline" class="status-box hidden">
+      <span class="offline-dot">Shop Currently Offline</span>
+      <div class="status-title">Online uploads are paused right now</div>
+      <div class="status-sub">Please try again shortly or send us a quick WhatsApp message.</div>
+      <button type="button" class="btn btn-ghost" onclick="connectPortal()">Retry Now</button>
+      <a class="btn btn-wa" href="https://wa.me/94766000059?text=Hi%20Sakura%20Online%20Print%2C%20is%20your%20Online%20Print%20Portal%20open%3F" target="_blank" rel="noopener"><span>Chat on WhatsApp</span> &bull; 0766000059</a>
+    </div>
+
+    <div class="foot">Powered by NX PRINT-PRO</div>
+  </div>
+
+  <script>
+    (function () {
+      var safeUrlRe = /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?::\d+)?(?:\/[^\s"'<>]*)?$/;
+      var elLoad = document.getElementById("state-loading");
+      var elOn = document.getElementById("state-online");
+      var elOff = document.getElementById("state-offline");
+      var openBtn = document.getElementById("open-portal-btn");
+
+      function show(which) {
+        elLoad.classList.toggle("hidden", which !== "loading");
+        elOn.classList.toggle("hidden", which !== "online");
+        elOff.classList.toggle("hidden", which !== "offline");
+      }
+
+      window.connectPortal = function () {
+        show("loading");
+        fetch("./live.json?_=" + Date.now(), { cache: "no-store" })
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then(function (data) {
+            var target = (data && typeof data.url === "string") ? data.url.trim() : "";
+            var isOnline = !!(data && data.online && safeUrlRe.test(target));
+            if (isOnline && !/localhost|127\.0\.0\.1/i.test(target)) {
+              openBtn.href = target;
+              show("online");
+              setTimeout(function () {
+                window.location.replace(target);
+              }, 180);
+            } else {
+              show("offline");
+            }
+          })
+          .catch(function () {
+            show("offline");
+          });
+      };
+
+      connectPortal();
+    })();
+  </script>
+</body>
+</html>
